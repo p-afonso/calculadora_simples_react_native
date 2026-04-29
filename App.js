@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Image,
   ScrollView,
 } from 'react-native';
 import pilots from './pilots';
@@ -23,15 +22,6 @@ function PilotCard({ pilot }) {
       <View style={[styles.cardHeader, { backgroundColor: pilot.teamColor }]}>
         <Text style={styles.teamName}>{pilot.team}</Text>
         <Text style={styles.pilotNumber}>#{pilot.number}</Text>
-      </View>
-
-      {/* Imagem do piloto */}
-      <View style={styles.imageContainer}>
-        <Image
-          source={pilot.image}
-          style={styles.pilotImage}
-          resizeMode="contain"
-        />
       </View>
 
       {/* Nome do piloto */}
@@ -169,17 +159,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 18,
     opacity: 0.9,
-  },
-
-  /* Imagem */
-  imageContainer: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    paddingVertical: 16,
-  },
-  pilotImage: {
-    width: 220,
-    height: 200,
   },
 
   /* Nome e estrelas */

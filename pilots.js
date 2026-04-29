@@ -11,9 +11,6 @@ const pilots = [
     stars: 5,
     teamColor: "#3671C6",
     cardBg: "#0D1B2A",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/9.png",
-    },
   },
   {
     id: 2,
@@ -27,9 +24,6 @@ const pilots = [
     stars: 5,
     teamColor: "#DC0000",
     cardBg: "#1A0000",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/1.png",
-    },
   },
   {
     id: 3,
@@ -43,9 +37,6 @@ const pilots = [
     stars: 4,
     teamColor: "#DC0000",
     cardBg: "#1A0000",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/21.png",
-    },
   },
   {
     id: 4,
@@ -59,9 +50,6 @@ const pilots = [
     stars: 4,
     teamColor: "#FF8700",
     cardBg: "#1A0D00",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/91.png",
-    },
   },
   {
     id: 5,
@@ -75,9 +63,6 @@ const pilots = [
     stars: 5,
     teamColor: "#006F62",
     cardBg: "#001A16",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/4.png",
-    },
   },
   {
     id: 6,
@@ -91,9 +76,6 @@ const pilots = [
     stars: 4,
     teamColor: "#00A19B",
     cardBg: "#001A19",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/20.png",
-    },
   },
   {
     id: 7,
@@ -107,9 +89,6 @@ const pilots = [
     stars: 4,
     teamColor: "#005AFF",
     cardBg: "#00001A",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/44.png",
-    },
   },
   {
     id: 8,
@@ -123,9 +102,6 @@ const pilots = [
     stars: 4,
     teamColor: "#FF8700",
     cardBg: "#1A0D00",
-    image: {
-      uri: "https://media.api-sports.io/formula-1/drivers/106.png",
-    },
   },
 ];
 
