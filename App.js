@@ -1,92 +1,168 @@
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   StyleSheet,
-  Text,
   View,
-  ScrollView,
+  Text,
+  TouchableOpacity,
 } from 'react-native';
-import pilots from './pilots';
-
-function Stars({ count }) {
-  return (
-    <Text style={styles.stars}>
-      {'⭐'.repeat(count)}{'☆'.repeat(5 - count)}
-    </Text>
-  );
-}
-
-function PilotCard({ pilot }) {
-  return (
-    <View style={[styles.card, { backgroundColor: pilot.cardBg }]}>
-      {/* Cabeçalho com cor da equipe */}
-      <View style={[styles.cardHeader, { backgroundColor: pilot.teamColor }]}>
-        <Text style={styles.teamName}>{pilot.team}</Text>
-        <Text style={styles.pilotNumber}>#{pilot.number}</Text>
-      </View>
-
-      {/* Nome do piloto */}
-      <View style={styles.nameContainer}>
-        <Text style={styles.pilotName}>{pilot.name}</Text>
-        <Stars count={pilot.stars} />
-      </View>
-
-      {/* Divisor */}
-      <View style={[styles.divider, { backgroundColor: pilot.teamColor }]} />
-
-      {/* Informações */}
-      <View style={styles.infoContainer}>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>🌍 País</Text>
-          <Text style={styles.infoValue}>
-            {pilot.flag} {pilot.country}
-          </Text>
-        </View>
-
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>🏎️ Equipe</Text>
-          <Text style={[styles.infoValue, { color: pilot.teamColor }]}>
-            {pilot.team}
-          </Text>
-        </View>
-      </View>
-
-      {/* Divisor */}
-      <View style={[styles.divider, { backgroundColor: pilot.teamColor }]} />
-
-      {/* Descrição */}
-      <View style={styles.descriptionContainer}>
-        <Text style={styles.descriptionLabel}>Sobre o Piloto</Text>
-        <Text style={styles.descriptionText}>{pilot.description}</Text>
-      </View>
-
-      {/* Rodapé */}
-      <View style={[styles.cardFooter, { backgroundColor: pilot.teamColor }]}>
-        <Text style={styles.footerText}>SUPER TRUNFO F1</Text>
-      </View>
-    </View>
-  );
-}
 
 export default function App() {
+  const [display, setDisplay] = useState('0');
+  const [previousValue, setPreviousValue] = useState(null);
+  const [operation, setOperation] = useState(null);
+  const [waitingForOperand, setWaitingForOperand] = useState(false);
+
+  const inputDigit = (digit) => {
+    if (waitingForOperand) {
+      setDisplay(String(digit));
+      setWaitingForOperand(false);
+    } else {
+      setDisplay(display === '0' ? String(digit) : display + digit);
+    }
+  };
+
+  const inputDot = () => {
+    if (waitingForOperand) {
+      setDisplay('0.');
+      setWaitingForOperand(false);
+      return;
+    }
+    if (!display.includes('.')) {
+      setDisplay(display + '.');
+    }
+  };
+
+  const clearAll = () => {
+    setDisplay('0');
+    setPreviousValue(null);
+    setOperation(null);
+    setWaitingForOperand(false);
+  };
+
+  const toggleSign = () => {
+    if (display === '0') return;
+    setDisplay(display.startsWith('-') ? display.slice(1) : '-' + display);
+  };
+
+  const percent = () => {
+    const value = parseFloat(display);
+    setDisplay(String(value / 100));
+  };
+
+  const calculate = (a, b, op) => {
+    switch (op) {
+      case '+':
+        return a + b;
+      case '-':
+        return a - b;
+      case '*':
+        return a * b;
+      case '/':
+        return b === 0 ? 0 : a / b;
+      default:
+        return b;
+    }
+  };
+
+  const performOperation = (nextOperation) => {
+    const inputValue = parseFloat(display);
+
+    if (previousValue === null) {
+      setPreviousValue(inputValue);
+    } else if (operation) {
+      const result = calculate(previousValue, inputValue, operation);
+      setDisplay(String(result));
+      setPreviousValue(result);
+    }
+
+    setWaitingForOperand(true);
+    setOperation(nextOperation);
+  };
+
+  const equals = () => {
+    const inputValue = parseFloat(display);
+    if (previousValue !== null && operation) {
+      const result = calculate(previousValue, inputValue, operation);
+      setDisplay(String(result));
+      setPreviousValue(null);
+      setOperation(null);
+      setWaitingForOperand(true);
+    }
+  };
+
+  const CalcButton = ({ label, onPress, type = 'number', wide }) => {
+    const buttonStyle = [
+      styles.button,
+      type === 'number' && styles.buttonNumber,
+      type === 'operation' && styles.buttonOperation,
+      type === 'function' && styles.buttonFunction,
+      wide && styles.buttonWide,
+    ];
+    const textStyle = [
+      styles.buttonText,
+      type === 'function' && styles.buttonTextDark,
+    ];
+    return (
+      <TouchableOpacity style={buttonStyle} onPress={onPress} activeOpacity={0.7}>
+        <Text style={textStyle}>{label}</Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
 
-      {/* Título da tela */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>🏁 Super Trunfo F1</Text>
-        <Text style={styles.headerSubtitle}>Pilotos da Temporada</Text>
+        <Text style={styles.headerText}>Calculadora</Text>
       </View>
 
-      {/* Lista de cartas com scroll */}
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {pilots.map((pilot) => (
-          <PilotCard key={pilot.id} pilot={pilot} />
-        ))}
-      </ScrollView>
+      <View style={styles.displayContainer}>
+        <Text
+          style={styles.displayText}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {display}
+        </Text>
+      </View>
+
+      <View style={styles.buttonsContainer}>
+        <View style={styles.row}>
+          <CalcButton label="C" type="function" onPress={clearAll} />
+          <CalcButton label="+/-" type="function" onPress={toggleSign} />
+          <CalcButton label="%" type="function" onPress={percent} />
+          <CalcButton label="÷" type="operation" onPress={() => performOperation('/')} />
+        </View>
+
+        <View style={styles.row}>
+          <CalcButton label="7" onPress={() => inputDigit(7)} />
+          <CalcButton label="8" onPress={() => inputDigit(8)} />
+          <CalcButton label="9" onPress={() => inputDigit(9)} />
+          <CalcButton label="×" type="operation" onPress={() => performOperation('*')} />
+        </View>
+
+        <View style={styles.row}>
+          <CalcButton label="4" onPress={() => inputDigit(4)} />
+          <CalcButton label="5" onPress={() => inputDigit(5)} />
+          <CalcButton label="6" onPress={() => inputDigit(6)} />
+          <CalcButton label="-" type="operation" onPress={() => performOperation('-')} />
+        </View>
+
+        <View style={styles.row}>
+          <CalcButton label="1" onPress={() => inputDigit(1)} />
+          <CalcButton label="2" onPress={() => inputDigit(2)} />
+          <CalcButton label="3" onPress={() => inputDigit(3)} />
+          <CalcButton label="+" type="operation" onPress={() => performOperation('+')} />
+        </View>
+
+        <View style={styles.row}>
+          <CalcButton label="0" onPress={() => inputDigit(0)} wide />
+          <CalcButton label="." onPress={inputDot} />
+          <CalcButton label="=" type="operation" onPress={equals} />
+        </View>
+      </View>
     </View>
   );
 }
@@ -94,153 +170,67 @@ export default function App() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#000000',
   },
-
-  /* Cabeçalho da tela */
   header: {
     paddingTop: 54,
+    paddingBottom: 8,
+    alignItems: 'center',
+  },
+  headerText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  displayContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    paddingHorizontal: 24,
     paddingBottom: 16,
-    paddingHorizontal: 20,
-    backgroundColor: '#111111',
-    borderBottomWidth: 2,
-    borderBottomColor: '#E10600',
-    alignItems: 'center',
   },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
+  displayText: {
     color: '#FFFFFF',
-    letterSpacing: 1,
+    fontSize: 80,
+    fontWeight: '300',
+    textAlign: 'right',
   },
-  headerSubtitle: {
-    fontSize: 13,
-    color: '#AAAAAA',
-    marginTop: 2,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-  },
-
-  /* Scroll */
-  scrollContent: {
-    padding: 16,
-    gap: 24,
-    paddingBottom: 40,
-  },
-
-  /* Carta */
-  card: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-  },
-
-  /* Cabeçalho da carta */
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  teamName: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 14,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  pilotNumber: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 18,
-    opacity: 0.9,
-  },
-
-  /* Nome e estrelas */
-  nameContainer: {
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 4,
-  },
-  pilotName: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    letterSpacing: 0.5,
-  },
-  stars: {
-    fontSize: 18,
-    marginTop: 2,
-  },
-
-  /* Divisor */
-  divider: {
-    height: 2,
-    marginHorizontal: 16,
-    opacity: 0.5,
-  },
-
-  /* Informações */
-  infoContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+  buttonsContainer: {
+    padding: 8,
     gap: 8,
   },
-  infoRow: {
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 8,
+  },
+  button: {
+    flex: 1,
+    height: 72,
+    borderRadius: 36,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  infoLabel: {
-    color: '#888888',
-    fontSize: 13,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+  buttonWide: {
+    flex: 2.1,
+    alignItems: 'flex-start',
+    paddingLeft: 30,
   },
-  infoValue: {
+  buttonNumber: {
+    backgroundColor: '#333333',
+  },
+  buttonOperation: {
+    backgroundColor: '#FF9500',
+  },
+  buttonFunction: {
+    backgroundColor: '#A5A5A5',
+  },
+  buttonText: {
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '400',
   },
-
-  /* Descrição */
-  descriptionContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  descriptionLabel: {
-    color: '#888888',
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom: 6,
-  },
-  descriptionText: {
-    color: '#CCCCCC',
-    fontSize: 13,
-    lineHeight: 20,
-  },
-
-  /* Rodapé da carta */
-  cardFooter: {
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  footerText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 3,
-    opacity: 0.8,
+  buttonTextDark: {
+    color: '#000000',
   },
 });
